@@ -1,0 +1,26 @@
+{
+  "name": "harbin-the-last-train",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "가상 게임 《HARBIN : THE LAST TRAIN》 플레이 가능한 콘셉트 데모와 트레일러",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:play": "node tools/autoplay_test.mjs",
+    "shot": "node tools/shot.mjs",
+    "trailer": "node tools/render_trailer.mjs"
+  },
+  "dependencies": {
+    "@fontsource/nanum-myeongjo": "^5.3.1",
+    "@fontsource/old-standard-tt": "^5.3.1",
+    "@fontsource/song-myung": "^5.3.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

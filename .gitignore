@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+# 도구용 원본 데이터(재다운로드 가능)
+tools/.data/
+tools/.cache/
+# 렌더링 중간 산출물
+render/
+# 100MB 제한 때문에 대용량 영상은 저장소에 올리지 않는다.
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.y4m
+*.rgb
+# 용량을 확인한(100MB 미만) 최종 트레일러만 예외로 올린다.
+!trailer/harbin_trailer.mp4
