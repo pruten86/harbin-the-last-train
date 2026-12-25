@@ -18,7 +18,7 @@ export function stand(r: Rig, o: Stand = {}) {
   armRest(r, 'L', br); armRest(r, 'R', br);
 }
 /** 팔을 자연스럽게 내린다 */
-export function armRest(r: Rig, s: Side, br = 0, swing = 0, bend = 5, out = 6) { const k = s === 'L' ? 1 : -1; r.rot('clav' + s, 0, 0, k * br * .4); r.rot('uparm' + s, swing + 2, k * 8, -k * (15 - out)); r.rot('forearm' + s, -bend, k * -12, -k * 3); r.rot('hand' + s, 0, k * -8, -k * 2); r.fingers(s, .30, .22, .2); }
+export function armRest(r: Rig, s: Side, br = 0, swing = 0, bend = 5, out = 6) { const k = s === 'L' ? 1 : -1; r.rot('clav' + s, 0, 0, k * br * .4); r.rot('uparm' + s, swing + 2, k * 8, -k * (15 - out)); r.rot('forearm' + s, -bend, k * -12, -k * 3); r.rot('hand' + s, 3, k * -34, -k * 2); r.fingers(s, .32, .26, .2); r.rot('thA' + s, 20, k * 6, k * 6); }
 
 export interface Gait { spd: number; stride?: number; arm?: number; bounce?: number; lean?: number; width?: number; toe?: number; stiff?: number; head?: number; }
 /** 걸음: 발 궤적을 정하고 다리를 IK로 맞춘다. phase 0..1 (왼발 착지=0) */

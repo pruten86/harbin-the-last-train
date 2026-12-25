@@ -82,7 +82,7 @@ class Outfit(Char):
         return P
     def conform(s, P, S):
         """소매산을 어깨 능선 아래로 눌러 이음새를 매끄럽게 한다."""
-        C = P.shape[1] - 1; c = P[:, C * 3 // 4] * .5 + P[:, C // 4] * [-.5, .5, .5]; x, y = np.abs(c[:, 0]), c[:, 1]; k = int(np.argmax((np.gradient(y) / np.maximum(np.gradient(x), 1e-5) < -1.0) & (x > .09))) or len(x) - 1; xs, ys = x[:k + 1], y[:k + 1]; m = np.maximum.accumulate(xs); X = np.abs(S[..., 0]); d = np.maximum(X - m[-1], 0); line_ = np.where(X <= m[-1], np.interp(X, m, ys), ys[-1] - d * .72 - d * d * 5.5) + .005
+        C = P.shape[1] - 1; c = P[:, C * 3 // 4] * .5 + P[:, C // 4] * [-.5, .5, .5]; x, y = np.abs(c[:, 0]), c[:, 1]; k = int(np.argmax((np.gradient(y) / np.maximum(np.gradient(x), 1e-5) < -1.0) & (x > .09))) or len(x) - 1; xs, ys = x[:k + 1], y[:k + 1]; m = np.maximum.accumulate(xs); X = np.abs(S[..., 0]); d = np.maximum(X - m[-1], 0); line_ = np.where(X <= m[-1], np.interp(X, m, ys), ys[-1] - d * .72 - d * d * 5.5) - .004
         f = sstep(.34, .16, np.linspace(0, 1, len(S)))[:, None]; over = np.maximum(S[..., 1] - line_, 0); S = S.copy(); S[..., 1] -= over * f; return S
     def u_of(s, S, y):
         L = s.torso; c = L.P.shape[1]; r = int(np.argmin(np.abs(L.P[:, c // 2, 1] - y))); seg = np.linalg.norm(np.diff(L.P[r], axis=0), axis=-1); a = np.concatenate([[0], np.cumsum(seg)]); a -= a[c // 2]; return np.interp(S, a, np.linspace(0, 1, c))
@@ -91,15 +91,15 @@ class Outfit(Char):
     def belt(s, y, sw_col=(.12, .08, .05), h=.045, buckle=True, th_rng=None):
         P = ring_band(s.torso, y - h / 2, y + h / 2, .005); W = smooth_w(knn_weights(P, s.B.P[:13380], s.B.W[:13380], TOR), 0, 3, True); s.loft('belt', P, leather_paint(sw_col), W=W, lods=LODBD, sm=(1, 6))
         if buckle: p, n = surf_at(s.torso, .5, y); R = frame_from(n); s.solid(box(p + n * .010, (.055, .046, .006), R), s.swatch((.62, .47, .22), .35, 1.), W=s.loft_w(s.torso, .5, y), maxlod=2, flat=True)
-    def straps(s, col, w=.052, rough=.8, metal=0., edge=None):
+    def straps(s, col, w=.046, rough=.8, metal=0., edge=None):
         """견장"""
         for sg in (1, -1):
-            u0 = .5 + sg * .25; rows = []; vv = np.linspace(.03, .175, 8); L = s.torso; N = L.normals()
+            u0 = .5 + sg * .25; rows = []; vv = np.linspace(.035, .118, 8); L = s.torso; N = L.normals()
             for v in vv:
-                c = L.sample(np.array([u0]), np.array([v]))[0]; n = norm(L.sample(np.array([u0]), np.array([v]), N)[0]); n = n if n[1] > 0 else -n; rows.append([c + np.array([0, 0, dz * w / 2]) + n * (.007 if e else -.002) for dz, e in ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0))])
+                c = L.sample(np.array([u0]), np.array([v]))[0]; n = norm(L.sample(np.array([u0]), np.array([v]), N)[0]); n = n if n[1] > 0 else -n; rows.append([c + np.array([0, 0, dz * w / 2]) + n * (.009 if e else -.004) for dz, e in ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0))])
             P = np.array(rows); W = np.zeros(P.shape[:2] + (len(BONES),)); W[..., BI['clav' + ('L' if sg > 0 else 'R')]] = .6; W[..., BI['chest']] = .4; s.loft('strap' + str(sg), P, (lambda c: dict(alb=np.where((np.minimum(c.u, 1 - c.u) < .28)[..., None], np.array(edge if edge is not None else col), np.array(col)) * (1 + .1 * fbm(c.h, c.w, [2], c.rng))[..., None], rough=rough, metal=metal, tint=0., height=np.zeros((c.h, c.w)))), W=W, wrap=False, lods=((8, 5), (4, 5), (2, 5), (2, 3)), sm=(1, .5)).outward = None
     def trousers(s, col, y1=.055, ease=.018, cuff=.075, brk=.012, tint=0., y0=None):
-        for sd in 'LR': s.loft('leg' + sd, leg_grid(s.B, sd, y0 or min(s.hem + .28, s.B.J['thighL'][1] - .06), y1, ease=ease, cuff=cuff, brk=brk, seed=ord(sd)), flat_paint(col, tint=tint), allowed=['thigh' + sd, 'shin' + sd], lods=LODG, sm=(6, 4), dens=.7)
+        for sd in 'LR': s.loft('leg' + sd, leg_grid(s.B, sd, y0 or min(s.hem + .13, s.B.J['thighL'][1] - .06), y1, ease=ease, cuff=cuff, brk=brk, seed=ord(sd)), flat_paint(col, tint=tint), allowed=['thigh' + sd, 'shin' + sd], lods=LODG, sm=(6, 4), dens=.7)
     def shoes(s, pid='shoes_shoes02', col=(.05, .045, .04), rough=.35):
         f = mh.fit(pid, s.B.P); V = f['V']; F = [(q if len(q) == 4 else (q + [q[-1]])) for q in f['faces']]; j = cKDTree(s.B.P[:13380]).query(V)[1]; W = s.B.W[j].copy(); sw = s.swatch(col, rough); s.solid((V, np.array(F)), sw, W=W, maxlod=1)
         # 먼 LOD용 단순 구두
