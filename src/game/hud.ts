@@ -36,7 +36,7 @@ export class Hud {
       if (s.blend) this.text('군중 속', W / 2, 948, { size: 17, al: 'center', ls: 6, col: PAPER_DIM });
       if (s.prompt) { this.text(s.prompt, W / 2, 982, { size: 21, al: 'center', ls: 1 }); }
     }
-    c.restore(); for (const l of s.labels) { const x = l.x / this.s, y = l.y / this.s; c.save(); c.globalAlpha = l.k; const col = l.hot ? PAPER : PAPER_DIM; this.line(x, y, x + 26, y - 26, col); this.line(x + 26, y - 26, x + 44, y - 26, col); this.text(l.t, x + 50, y - 20, { size: 18, col: l.hot ? PAPER : PAPER_DIM, w: l.hot ? 700 : 400 }); c.restore(); }
+    c.restore(); for (const l of s.labels) { const x = l.x / this.s, y = l.y / this.s; c.save(); c.globalAlpha = l.k; const col = l.hot ? PAPER : PAPER_DIM; this.line(x, y, x + 26, y - 26, col); this.line(x + 26, y - 26, x + 44, y - 26, col); this.text(l.t, x + 50, y - 18, { size: 24, col: l.hot ? PAPER : PAPER_DIM, w: l.hot ? 700 : 400 }); c.restore(); }
     if (s.aim > 0) { const x = s.aimX / this.s, y = s.aimY / this.s; c.save(); c.globalAlpha = s.aim; c.strokeStyle = PAPER; c.lineWidth = 1.4; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 4; const r = 13 + 30 * s.spread; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); for (const a of [0, 1, 2, 3]) { const q = a * Math.PI / 2; c.beginPath(); c.moveTo(x + Math.cos(q) * (r + 4), y + Math.sin(q) * (r + 4)); c.lineTo(x + Math.cos(q) * (r + 13), y + Math.sin(q) * (r + 13)); c.stroke(); } c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fill(); c.restore(); }
     if (s.sub) this.text(s.sub, W / 2, 900, { size: 30, al: 'center', ls: 1 }); if (s.hint && s.hintA > 0) this.text(s.hint, W / 2, 1040, { size: 17, al: 'center', col: PAPER_DIM, a: s.hintA, ls: 1 });
   }

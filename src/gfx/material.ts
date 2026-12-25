@@ -180,7 +180,11 @@ void main(){
 #endif
   col = applyFog(col, vW);
 #ifdef VAT
-  if (uFocus > 0. && vTint.a > .5) { float f = pow(1. - nv, 1.6); vec3 hc = vTint.a < 1.5 ? vec3(1.1, .10, .05) : vec3(1.2, .92, .5); col = mix(col, hc * (.25 + 1.1 * f), uFocus * (.16 + .7 * f)); }
+  if (uFocus > 0. && vTint.a > .5) { float f = pow(1. - nv, 1.6);
+#ifdef HAIR
+  f *= .25;
+#endif
+  vec3 hc = vTint.a < 1.5 ? vec3(1.1, .10, .05) : vec3(1.0, .78, .42); col = mix(col, hc * (.22 + .75 * f), uFocus * (.12 + .55 * f)); }
 #endif
   float al = 1.;
 #ifdef A2C

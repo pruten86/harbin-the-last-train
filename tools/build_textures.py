@@ -60,7 +60,7 @@ def signs():
     for i in range(60):
         a_ = i * math.pi / 30; r0 = 214 if i % 5 else 200; d.line([256 + math.sin(a_) * r0, 256 - math.cos(a_) * r0, 256 + math.sin(a_) * 228, 256 - math.cos(a_) * 228], fill=(30, 28, 26), width=3 if i % 5 else 8)
     for i, t in enumerate(['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']): a_ = i * math.pi / 6; d.text((256 + math.sin(a_) * 164, 256 - math.cos(a_) * 164), t, font=f(48, 'cyr'), fill=(30, 28, 26), anchor='mm')
-    d.text((256, 330), 'К.В.Ж.Д.', font=f(28, 'cyr'), fill=(90, 80, 70), anchor='mm'); im.save(f'{OUT}/clock.jpg', quality=92)
+    d.text((256, 330), 'К.В.Ж.Д.', font=f(28, 'cyr'), fill=(90, 80, 70), anchor='mm'); mk = Image.new('L', (512, 512), 0); ImageDraw.Draw(mk).ellipse((4, 4, 508, 508), fill=255); bg = Image.new('RGB', (512, 512), (52, 36, 24)); bg.paste(im, (0, 0), mk); bg.save(f'{OUT}/clock.jpg', quality=92)
 def railmap():
     """회상/지도 장면: 낡은 동청철도 지도(연출용 개략도)."""
     W, H = 2048, 1400; n1 = noise(1.6, 1, 60, 90, n=2048)[:H]; n2 = noise(.6, 30, 600, 91, n=2048)[:H]; base = np.array([.80, .725, .575])[None, None] * (1 + .055 * n1 + .028 * n2)[..., None]; im = Image.fromarray(np.clip(base * 255, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, 'RGBA'); ink = (52, 40, 30, 235); r = np.random.default_rng(3)

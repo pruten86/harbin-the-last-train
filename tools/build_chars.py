@@ -7,8 +7,8 @@ def ahn():
     b = s.swatch((.05, .045, .04), .35); ys = np.linspace(s.B.J['neck'][1] - .055, s.B.J['thighL'][1] - .04, 6); s.buttons([(-.012, y) for y in ys], b, .0125)
     L = s.torso; c = L.P.shape[1]; am = np.linalg.norm(np.diff(L.P[np.argmin(np.abs(L.P[:, 0, 1] - wy))], axis=0), axis=-1).sum() / 2; s.buttons([(sg * (am - .13), wy) for sg in (1, -1)], b, .0125)
     s.trousers((.16, .155, .155)); s.shoes(); y = s.flatcap((.165, .15, .14), (.24, .22, .20))
-    s.hair_proxy('hair_short02', 'hair_short02.png', (.045, .04, .04), cull_y=y + .004, tilt=.34); s.brows('eyebrows_eyebrow009', 'eyebrows_eyebrow009.png', (.035, .03, .03)); s.lashes(); s.moustache((.05, .042, .04), 420, .0115, w=.0011, wide=.027, thick=.6)
-    s.skin('skin_young_asian_male.jpg', tone=(.93, .88, .84), paint=s.face_paint(stubble=.34, must=.42, scalp=.55, red=.12), eye='darkbrown', teeth=True, size=(1024, 2048)); s.export(hero=True); return s
+    s.hair_proxy('hair_short02', 'hair_short02.png', (.045, .04, .04), cull_y=y + .004, tilt=.34); s.brows('eyebrows_eyebrow009', 'eyebrows_eyebrow009.png', (.035, .03, .03)); s.lashes(); s.moustache((.085, .070, .062), 300, .0105, w=.0009, wide=.026, thick=.5)
+    s.skin('skin_young_asian_male.jpg', tone=(.90, .875, .85), sat=.80, paint=s.face_paint(stubble=.34, must=.42, scalp=.55, red=.12), eye='darkbrown', teeth=False, size=(1024, 2048)); s.export(hero=True); return s
 
 ASIAN = dict(asian=1., caucasian=0.); EURO = dict(asian=0., caucasian=1.)
 GREY = (.42, .385, .325); STEEL = (.50, .50, .50); GREEN = (.10, .20, .12); BLACK = (.145, .142, .150)
@@ -83,7 +83,7 @@ def ito():
     s.overcoat(col, hem, coll='fold', collh=.050, colcol=(.05, .048, .052), flare=.24, waist=.35, belly=.012, vneck=(top - .25, .095), lapcol=(.05, .048, .052), tint=0.); b = s.swatch((.05, .05, .05), .3); s.buttons([(-.012, y) for y in np.linspace(top - .28, s.B.J['thighL'][1] + .02, 3)], b, .012); s.trousers((.20, .20, .205)); s.shoes('shoes_shoes02')
     C = collar(s.B, s.T, s.torso.P[1] * [.93, 1, .93] + [0, .008, .004], 'stand', .036, .012, .0); W = np.zeros(C.shape[:2] + (len(BONES),)); W[..., BI['neck']] = 1; s.loft('shirtcol', C, flat_paint((.82, .81, .78), .02, .02, .7), W=W, wrap=False, lods=LODC, sm=(1.2, 3), maxlod=2).outward = None
     y = s.tophat((.028, .028, .031), h=.125); w = (.80, .79, .76); s.hair_proxy('hair_short02', 'hair_short02.png', w, cull_y=y + .004, tilt=.34); s.brows('eyebrows_eyebrow009', 'eyebrows_eyebrow009.png', (.62, .60, .57)); s.lashes(); s.moustache(w, 520, .022, w=.0013, wide=.033, droop=.5); s.fullbeard(w, 1900, .040, w=.0021, chin=1.9)
-    s.skin('skin_old_asian_male.jpg', tone=(.97, .93, .90), paint=s.face_paint(stubble=.45, must=.4, scol=(.80, .80, .82), red=.12, scalp=1.1), eye='darkbrown', teeth=False, size=(1024, 2048)); s.export(); return s
+    s.skin('skin_old_asian_male.jpg', tone=(.95, .93, .91), sat=.82, paint=s.face_paint(stubble=.45, must=.4, scol=(.80, .80, .82), red=.12, scalp=1.1), eye='darkbrown', teeth=False, size=(1024, 2048)); s.export(); return s
 
 def kimono():
     s = Outfit('kimono', dict(gender='female', age=30, muscle=.4, weight=.45, H=1.52, asian=1., caucasian=0.), {'head/head-oval': .3}, atlas=1024, seed=51); B = s.B; col = (.21, .20, .27); hem = .085; top = B.J['neck'][1]; vneck_tie['kimono'] = (.55, .52, .50)
