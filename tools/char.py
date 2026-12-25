@@ -114,7 +114,8 @@ class Char:
             Ng = grid_normals(Ps, L.wrap); 
             # 바깥 방향 판정
             cen = Ps.mean(1, keepdims=True); sg = np.sign((Ng * (Ps - cen)).sum(-1).mean()) or 1
-            if getattr(L, 'outward', None) is not None: sg = L.outward
+            if hasattr(L, 'outward'):  # 얇은 판(칼라, 챙): 단면 중심에서 바깥으로
+                sg = np.sign((Ng * (Ps - Ps.mean(0, keepdims=True))).sum(-1).mean()) or 1
             Ng = Ng * sg; L.sg = sg; L.Ns = Ng; Nt = norm(smp(Ng)); Tn = np.gradient(Ps, axis=1); Bn = -np.gradient(Ps, axis=0); Tn = norm(smp(Tn)); Bn = norm(smp(Bn))
             hd = r['height']; Pd = Pt + Nt * hd[..., None]
             if L.wrap: Pw = np.concatenate([Pd[:, -3:-1], Pd, Pd[:, 1:3]], 1); n = grid_normals(Pw, False)[:, 2:-2]
@@ -207,8 +208,8 @@ class Char:
             if p['kind'] == 'lash': A[256:512, 768:1024] = load(p['tex'], (256, 256), p['color'])
         rng = np.random.default_rng(5); S = np.zeros((248, 1024))  # 수염 가닥: 8칸
         for c in range(8):
-            for _ in range(15):
-                x = rng.uniform(14, 114); a = rng.normal(0, 7); b = rng.normal(0, 5); l = rng.uniform(.6, 1.); y = np.arange(248); xx = c * 128 + 64 + (x - 64) * (1 - .45 * y / 248) + a * (y / 248) ** 2 + b * np.sin(y / 60 + c); w = np.where(y / 248 < l, 2.4 * (1 - .75 * (y / 248 / l) ** 2), 0)
+            for _ in range(34):
+                x = rng.uniform(14, 114); a = rng.normal(0, 7); b = rng.normal(0, 5); l = rng.uniform(.6, 1.); y = np.arange(248); xx = c * 128 + 64 + (x - 64) * (1 - .45 * y / 248) + a * (y / 248) ** 2 + b * np.sin(y / 60 + c); w = np.where(y / 248 < l, 2.7 * (1 - .75 * (y / 248 / l) ** 2), 0)
                 for yi in range(248):
                     if w[yi] > 0: g = np.arange(max(c * 128, int(xx[yi]) - 5), min(c * 128 + 128, int(xx[yi]) + 7)); S[yi, g] = np.maximum(S[yi, g], np.clip(w[yi] - np.abs(g - xx[yi]) + .5, 0, 1) * rng.uniform(.75, 1.))
         st = [p for p in s.hair_parts if p['kind'] == 'strand']; col = np.array(st[0]['color'] if st else (.1, .1, .1)); A[776:1024, :, :3] = col * (.65 + .55 * S[..., None]); A[776:1024, :, 3] = S

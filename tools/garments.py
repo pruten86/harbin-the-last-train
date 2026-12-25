@@ -27,6 +27,7 @@ def torso_grid(B, T, hem, ease=(.024, .026, .022), waist=.0, flare=.25, neck_y=N
     below = Y <= hip_y; rh2 = R[np.argmax(below)] if below.any() else R[-1]
     f = np.clip((hip_y - Y) / (hip_y - hem), 0, 1); R = np.where(below[:, None], rh2 * (1 + flare * f[:, None] ** .85), R)
     e = np.interp(Y, [hip_y, chest_y, sh, sh + .035, ny], [ease[2], ease[1], ease[0], ease[0] * .8, .004]); R = R + e[:, None]
+    R = R + (.017 * np.exp(-((Y - (sh - .01)) / .055) ** 2))[:, None] * np.abs(np.sin(th))[None] ** 4  # 어깨 심지
     if belly: R = R + belly * np.exp(-((Y[:, None] - (hip_y + .14)) / .13) ** 2) * np.clip(np.cos(th), 0, 1)[None] ** 1.5
     # 어깨 끝 살짝 각지게
     R = gaussian_filter(R, (1.2, 0)); CZ = gaussian_filter1d(T.center(Y), 2)
@@ -50,7 +51,7 @@ def sleeve_grid(B, sd, r=(.056, .060, .057, .047), length=.01, rows=90, cols=65,
         d = AV - C[i]; dd = np.abs(d @ D[i]); near = (dd < .016) & (np.linalg.norm(d, axis=1) < .13); S_ = d[near]
         BR[i] = hull_radius(np.stack([S_ @ Vv[i], S_ @ U[i]], 1), np.zeros(2), th) if len(S_) > 8 else (BR[i - 1] if i else .05)
     BR = gaussian_filter(np.clip(BR, .025, .085), (3, 2), mode=('nearest', 'wrap')); s_ = t / L[-1]; ez = np.interp(s_, [0, .12, .3, .55, 1], [.008, .012, .016, .018, .016])[:, None]; mn = np.interp(s_, [0, .16, .5, .62, 1], [r[0], r[0], r[1], r[2] * 1.03, r[3]])[:, None]
-    R = np.maximum(BR + ez, mn * .92); R = np.where(s_[:, None] < .16, np.minimum(R, .078), R); R = gaussian_filter(R, (2, 0), mode='nearest') * (.45 + .55 * np.sqrt(np.clip(t / (start_in * 1.3), 0, 1)))[:, None]
+    R = np.maximum(BR + ez, mn * .92); R = np.where(s_[:, None] < .16, np.minimum(R, .070), R); R = gaussian_filter(R, (2, 0), mode='nearest') * (.45 + .55 * np.sqrt(np.clip(t / (start_in * 1.3), 0, 1)))[:, None]
     P = C[:, None] + (np.cos(th)[None, :, None] * U[:, None] + np.sin(th)[None, :, None] * Vv[:, None]) * R[..., None]
     return P
 

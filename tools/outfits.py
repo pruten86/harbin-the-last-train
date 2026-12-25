@@ -68,7 +68,7 @@ def tweed_paint(col, col2, tint=0.):
     return f
 
 class Outfit(Char):
-    def overcoat(s, col, hem, kind='single', coll='stand', collh=.075, colcol=None, flare=.28, waist=.18, belt=None, ease=(.031, .027, .022), sr=(.056, .061, .057, .048), shrink=-.012, neck_gap=.008, colpaint=None, collflare=.012, slen=.012, cuff=0., cuffcol=None, pip=None, belly=0., tint=1., sleeve_shrink=-.035, **pk):
+    def overcoat(s, col, hem, kind='single', coll='stand', collh=.075, colcol=None, flare=.28, waist=.18, belt=None, ease=(.031, .027, .022), sr=(.050, .060, .057, .048), shrink=-.012, neck_gap=.008, colpaint=None, collflare=.012, slen=.012, cuff=0., cuffcol=None, pip=None, belly=0., tint=1., sleeve_shrink=-.035, **pk):
         B, T = s.B, s.T; s.hem = hem; P, th = torso_grid(B, T, hem=hem, flare=flare, waist=waist, ease=ease, belly=belly)
         P = sim_torso(B, P, B.J['uparmL'][1] - .02, shrink=shrink)
         if belt:  # 벨트로 허리를 조인다
@@ -111,7 +111,7 @@ class Outfit(Char):
         H = s.H; y = H.eye + .052; t = -.10
         g = hat_grid(H, y, [(.012, -.012, 1, 0), (.0, -.002, 1, 0), (.0, .003, 1, 0), (.012, .007, 1.0, 0), (.026, .020, 1.03, .004), (.044, .026, 1.04, .008), (.060, .016, 1.02, .010), (.072, -.008, .92, .012), (.079, -.02, .65, .014), (.082, -.02, .3, .014), (.083, -.095, .01, .014)], pad=.008, tilt=t)
         # 앞으로 눌린 모양과 잔주름
-        k = np.clip((g[..., 1] - y) / .08, 0, 1); f = g[..., 2] - H.ring(y, 0)[0][1]; g[..., 1] -= k * np.clip(f, -.03, .2) * .24; g[..., 2] += k * .012; an = np.arctan2(g[..., 0], f); g += (np.sin(an * 7 + 1.3) * .0022 * k * (1 - k) * 4)[..., None] * np.array([1, 1, 1.]); s.hat('cap', g, tweed_paint(col, col2)); s.hat('visor', visor_grid(H, y + .002, pad=.012, out=.050, drop=.024, half=58, tilt=t), tweed_paint(np.array(col) * .8, col2), lods=((12, 33), (12, 17), (12, 9), (4, 5)), sm=(.6, 2)); s.haty = (y, t); return y
+        k = np.clip((g[..., 1] - y) / .08, 0, 1); f = g[..., 2] - H.ring(y, 0)[0][1]; g[..., 1] -= k * np.clip(f, -.03, .2) * .24; g[..., 2] += k * .012; an = np.arctan2(g[..., 0], f); g += (np.sin(an * 7 + 1.3) * .0022 * k * (1 - k) * 4)[..., None] * np.array([1, 1, 1.]); s.hat('cap', g, tweed_paint(col, col2)); s.hat('visor', visor_grid(H, y + .002, pad=.012, out=.050, drop=.024, half=58, tilt=t), tweed_paint(np.array(col) * .8, col2), lods=((12, 33), (12, 17), (12, 9), (4, 5)), sm=(.6, 2)).outward = None; s.haty = (y, t); return y
     def peaked(s, top, band, visor=(.03, .03, .03), pip=None, cockade=True):
         H = s.H; y = H.eye + .048; t = -.12; g = hat_grid(H, y, [(.012, -.012, 1, 0), (.0, -.002, 1, 0), (.0, .003, 1, 0), (.02, .004, 1, 0), (.042, .004, 1, 0), (.046, .007, 1, .002), (.062, .030, 1.04, .006), (.076, .042, 1.06, .008), (.084, .036, 1.03, .008), (.084, .0, .8, .008), (.080, -.02, .4, .008), (.079, -.095, .01, .008)], pad=.008, tilt=t); f = g[..., 2] - .02; k = np.clip((g[..., 1] - y - .045) / .04, 0, 1); g[..., 1] += k * np.clip(f, -.1, .1) * .16
         def p(c):
@@ -119,7 +119,7 @@ class Outfit(Char):
             if pip is not None:
                 for e in (.37, .70): g_ = line(c.v - e, .010); a = a * (1 - g_[..., None]) + np.array(pip) * g_[..., None]
             return dict(alb=a, rough=.9, tint=np.where(b, 0., 0.), height=h)
-        s.hat('cap', g, p); s.hat('visor', visor_grid(H, y + .001, pad=.011, out=.046, drop=.030, half=60, tilt=t), leather_paint(visor, .22), lods=((12, 33), (12, 17), (12, 9), (4, 5)), sm=(.6, 2))
+        s.hat('cap', g, p); s.hat('visor', visor_grid(H, y + .001, pad=.011, out=.046, drop=.030, half=60, tilt=t), leather_paint(visor, .22), lods=((12, 33), (12, 17), (12, 9), (4, 5)), sm=(.6, 2)).outward = None
         if cockade: P, _ = g[8, g.shape[1] // 2], 0; s.solid(button(P + np.array([0, 0, .001]), np.array([0, .15, 1.]), .013, .004, 10), s.swatch((.60, .42, .16), .4, .8), 'head', maxlod=1)
         s.haty = (y, t); return y
     def papakha(s, col=(.05, .047, .045), h=.125):
@@ -141,12 +141,13 @@ class Outfit(Char):
     def lm(s):
         j = mh.joints(s.B.P); return dict(ml=j['oris05____tail'], nb=j['special03____tail'], ch=j['jaw____tail'], mc=j['oris03.L____tail'], low=j['oris01____tail'], eye=s.B.J['eyeL'], jaw=s.B.J['jaw'])
     def moustache(s, color, n=420, L=.018, droop=.35, w=.0022, wide=.030, thick=1.):
+        w = w * 1.5
         m = s.lm(); yb = m['ml'][1] + .003; yt = m['nb'][1] - .009
         mask = lambda p, nn: ((np.abs(p[:, 0]) < wide) & (p[:, 1] > yb - np.clip(np.abs(p[:, 0]) - .008, 0, 1) * .35) & (p[:, 1] < yt - np.clip(np.abs(p[:, 0]) - .012, 0, 1) * .45) & (p[:, 2] > m['mc'][2] - .022)).astype(float)
         d = lambda p, nn: np.stack([np.sign(p[:, 0]) * (.25 + np.abs(p[:, 0]) / wide * 1.0), -np.full(len(p), .75 - .25 * np.abs(p[:, 0]) / wide + droop * np.abs(p[:, 0]) / wide), np.full(len(p), .10)], 1)
         s.beard(mask, n, lambda p: L * (1 + .4 * np.abs(p[:, 0]) / wide), w, d, color, lift=.22 * thick)
     def fullbeard(s, color, n=1500, L=.03, w=.003, chin=1.5, side=True, goatee=False, curl=.0):
-        m = s.lm(); ya = m['low'][1] - .004; earz = m['jaw'][2]
+        w = w * 1.7; m = s.lm(); ya = m['low'][1] - .004; earz = m['jaw'][2]
         def mask(p, nn):
             ax = np.abs(p[:, 0]); mouth = (ax < .026) & (p[:, 1] > ya - .004) & (p[:, 2] > m['mc'][2] - .03); line_y = np.interp(ax, [0, .02, .034, .05, .066, .075], [ya, ya + .002, m['ml'][1] + .004, m['ml'][1] + .012, m['nb'][1] + .012, m['eye'][1] - .004]); low = p[:, 1] > m['ch'][1] - .030 + np.clip(earz + .03 - p[:, 2], 0, 1) * .3; k = (~mouth) & (p[:, 1] < line_y) & low & (p[:, 2] > earz - .004 + np.clip(m['ml'][1] - p[:, 1], 0, .03) * .3)
             if goatee: k &= ax < .034

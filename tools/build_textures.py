@@ -49,7 +49,7 @@ def misc():
     # 연기 스프라이트 4x4: RGB=노멀 비슷한 방향광, A=밀도
     S = 256; A = np.zeros((S * 4, S * 4, 4)); y, x = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S), indexing='ij'); rr = np.hypot(x, y)
     for i in range(16):
-        n = noise(1.65, 2, 60, 100 + i, n=S); n2 = noise(1.4, 6, 80, 130 + i, n=S); d = np.clip(1 - rr * 1.12 + n * .20 + n2 * .05, 0, 1); d = ss(.0, .75, d) * ss(1., .72, rr); H = d * (1 + .25 * n + .15 * n2); nm = normal(H, 9); c = np.stack([nm[..., 0] * .5 + .5, nm[..., 1] * .5 + .5, np.clip(.55 + .45 * H, 0, 1), np.clip(d, 0, 1)], -1); A[(i // 4) * S:(i // 4 + 1) * S, (i % 4) * S:(i % 4 + 1) * S] = c
+        n = noise(1.65, 2, 60, 100 + i, n=S); n2 = noise(1.4, 6, 80, 130 + i, n=S); n = noise(2.1, 2, 26, 100 + i, n=S); n2 = noise(1.9, 5, 40, 130 + i, n=S); d = np.clip(1 - rr * 1.10 + n * .17 + n2 * .07, 0, 1); d = ss(.02, .95, d) ** 1.25 * ss(1., .55, rr); H = np.clip(1 - rr * rr, 0, 1) ** .5 * .5 + d * (.25 + .10 * n + .07 * n2); nm = normal(H, 7); c = np.stack([nm[..., 0] * .5 + .5, nm[..., 1] * .5 + .5, np.clip(.55 + .45 * H, 0, 1), np.clip(d, 0, 1)], -1); A[(i // 4) * S:(i // 4 + 1) * S, (i % 4) * S:(i % 4 + 1) * S] = c
     Image.fromarray((A * 255).astype(np.uint8), 'RGBA').save(f'{OUT}/smoke.webp', quality=88)
 def f(sz, name='serif'): 
     P = {'cyr': '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf', 'han': '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 'serif': '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf', 'it': '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf'}[name]; return ImageFont.truetype(P, sz)

@@ -26,6 +26,7 @@ export const G = {
   uRefl: { value: null as THREE.Texture | null }, uReflM: { value: new THREE.Matrix4() }, uClipY: { value: -1e4 }, uReflOn: { value: 1.0 },
   uRes: { value: new THREE.Vector2(1, 1) },
   uWet: { value: 1.0 },
+  uCan: { value: 1.0 }, // 캐노피/실내 하늘 가림 (역 장면에서만 1)
   uFocus: { value: 0.0 }, // 집중 시야
   uFlash: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlashP: { value: new THREE.Vector3() },
 };
@@ -50,5 +51,8 @@ float fogT(vec3 ro, vec3 p){
 }
 vec3 fogCol(vec3 d){ vec3 q = normalize(vec3(d.x, max(d.y, -.04) * .6 + .02, d.z)); return dome(q, .06) * uFogTint; }
 vec3 applyFog(vec3 c, vec3 p){ vec3 v = p - uCam; float t = max(fogT(uCam, p), 1. - uFog.w); return mix(fogCol(normalize(v)), c, t); }
+uniform float uCan;
+// 역의 큰 가림(캐노피 아래, 실내)을 해석식으로
+float skyVis(vec3 p){ if (uCan < .5) return 1.; float inZ = smoothstep(36.5, 34., abs(p.z)); float c = smoothstep(-2.6, -6.6, p.x) * smoothstep(5.0, 4.0, p.y) * inZ; float r = smoothstep(-8.95, -9.25, p.x) * smoothstep(6.2, 5.4, p.y) * inZ; return mix(1. - .52 * c, .13, r); }
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 `;

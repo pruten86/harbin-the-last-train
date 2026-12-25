@@ -148,8 +148,8 @@ void main(){
 #endif
   col += sc * nl * F * min(D_GGX(a, nh) * V_S(a, max(nl, .001), nv), 24.);
   // 주변광: 안개 돔에서 직접
-  vec3 amb = dome(N, 1.) * uAmb; col += dif * amb * ao;
-  vec3 R = reflect(-V, N); vec2 eb = envBRDF(ro, nv); vec3 spec = (f0 * eb.x + eb.y); float so = sat(pow(nv + ao, 2.) - 1. + ao); vec3 env = dome(R, ro) * uAmb;
+  float sv = skyVis(vW); vec3 amb = dome(N, 1.) * uAmb * sv; col += dif * amb * ao;
+  vec3 R = reflect(-V, N); vec2 eb = envBRDF(ro, nv); vec3 spec = (f0 * eb.x + eb.y); float so = sat(pow(nv + ao, 2.) - 1. + ao); vec3 env = dome(R, ro) * uAmb * mix(sv, 1., .15);
 #ifdef GROUND
   if (uReflOn > .5) { vec4 rp = uReflM * vec4(vW + vec3(N.x, 0., N.z) * .8 * (1. - pud * .6), 1.); vec2 ruv = rp.xy / rp.w; float lod = mix(4.6, .8, pud) ; float vig = smoothstep(0., .06, ruv.x) * smoothstep(1., .94, ruv.x) * smoothstep(0., .06, ruv.y) * smoothstep(1., .94, ruv.y); vec3 rc = textureLod(uRefl, clamp(ruv, .002, .998), lod).rgb; env = mix(env, rc, vig); }
 #endif
