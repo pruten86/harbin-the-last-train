@@ -41,18 +41,19 @@ export class CharType {
   }
   frameOf(c: string, t: number): [number, number, number] { const k = this.clips[c]; if (!k) throw new Error(`${this.name}: clip ${c} not baked`); let f = t * FPS; if (k.loop) { f = ((f % k.n) + k.n) % k.n; const a = Math.floor(f); return [k.row + a, k.row + (a + 1) % k.n, f - a]; } f = Math.min(Math.max(f, 0), k.n - 1); const a = Math.floor(f); return [k.row + a, k.row + Math.min(a + 1, k.n - 1), f - a]; }
   /** 카메라 기준으로 LOD를 나누고 인스턴스 버퍼를 채운다 */
-  static nearHide = 0;
+  /** nearHide: 연출 컷에서 카메라 근처 인물을 통째로 숨김. nearFade: 플레이 중 카메라에 아주 가까운 인물을 짧게 흐림 */
+  static nearHide = 0; static nearFade = 0;
   update(cam: THREE.PerspectiveCamera, fr: THREE.Frustum, lodScale: number) {
     const cp = _cp.setFromMatrixPosition(cam.matrixWorld); const AL = [...this.lods, ...this.reflLods, this.shN, this.shF]; for (const L of AL) L.n = 0; const f = 45 / cam.fov * lodScale;
     for (const a of this.actors) { if (!a.visible) continue; const d = cp.distanceTo(a.pos); _s.center.copy(a.pos); _s.center.y += .9; _s.radius = 1.5; const inF = fr.intersectsSphere(_s); let l = 0; const df = d / f; while (l < this.lods.length - 1 && df > this.lodDist[l]) l++; l = Math.min(this.lods.length - 1, Math.max(0, l + a.lodBias)); if (a.forceLod >= 0) l = Math.min(a.forceLod, this.lods.length - 1);
       let fa: number, fb: number, bl: number; if (a.live >= 0) { fa = fb = -(a.live + 1); bl = 0; } else { [fa, fb, bl] = this.frameOf(a.clip, a.t); if (a.fade < 1 && a.prevClip) { const [pa] = this.frameOf(a.prevClip, a.prevT); const e = a.fade * a.fade * (3 - 2 * a.fade); fb = pa; bl = 1 - e; } }
-      const put = (L: Lod) => { if (L.n >= CAP) return; const i = L.n++; L.i0.setXYZW(i, a.pos.x, a.pos.y, a.pos.z, a.yaw); L.i1.setXYZW(i, a.scale, fa, fb, bl); L.i2.setXYZW(i, a.tint.r, a.tint.g, a.tint.b, a.mark); }; const hid = CharType.nearHide > 0 && a.live < 0 && Math.hypot(cp.x - a.pos.x, cp.z - a.pos.z) < CharType.nearHide && cp.y < 2.6; if (inF && !hid) { put(this.lods[l]); if (d < 38) put(this.reflLods[d < 6 ? 0 : 1]); } if (!a.noShadow) { const sd = a.pos.distanceTo(CharType.shadowCenter); if (sd < 11) put(this.shN); if (sd < 45) put(this.shF); } }
+      const put = (L: Lod) => { if (L.n >= CAP) return; const i = L.n++; L.i0.setXYZW(i, a.pos.x, a.pos.y, a.pos.z, a.yaw); L.i1.setXYZW(i, a.scale, fa, fb, bl); L.i2.setXYZW(i, a.tint.r, a.tint.g, a.tint.b, a.mark + nf * .39); }; const hid = CharType.nearHide > 0 && a.live < 0 && Math.hypot(cp.x - a.pos.x, cp.z - a.pos.z) < CharType.nearHide && cp.y < 2.6; let nf = 0; if (CharType.nearFade > 0 && a.live < 0) { const h = Math.hypot(cp.x - a.pos.x, cp.z - a.pos.z), N = CharType.nearFade; nf = Math.min(1, Math.max(0, (N - h) / (N * .26))); } if (inF && !hid && nf < .97) { put(this.lods[l]); if (d < 38) put(this.reflLods[d < 6 ? 0 : 1]); } if (!a.noShadow) { const sd = a.pos.distanceTo(CharType.shadowCenter); if (sd < 11) put(this.shN); if (sd < 45) put(this.shF); } }
     for (const L of AL) { if (L.n) { L.i0.needsUpdate = L.i1.needsUpdate = L.i2.needsUpdate = true; } for (const g of L.geo) g.instanceCount = L.n; for (const g of L.groups) g.mesh.visible = L.n > 0; }
   }
 }
 const _cp = new THREE.Vector3(), _s = new THREE.Sphere(), _fr = new THREE.Frustum(), _pm = new THREE.Matrix4();
 export class Cast {
-  types: Record<string, CharType> = {}; group = new THREE.Group(); lodScale = 1; get nearHide() { return CharType.nearHide; } set nearHide(v: number) { CharType.nearHide = v; }
+  types: Record<string, CharType> = {}; group = new THREE.Group(); lodScale = 1; get nearHide() { return CharType.nearHide; } set nearHide(v: number) { CharType.nearHide = v; CharType.nearFade = 0; } set nearFade(v: number) { CharType.nearHide = 0; CharType.nearFade = v; }
   async load(base: string, defs: Record<string, string[]>) { await Promise.all(Object.entries(defs).map(async ([n, c]) => { const t = await CharType.load(base, n, c); this.types[n] = t; this.group.add(t.group); })); }
   spawn(type: string, x: number, z: number, yaw = 0, o: Partial<Actor> = {}): Actor { const T = this.types[type]; if (!T) throw new Error('type ' + type); const a = new Actor(T); a.pos.set(x, 0, z); a.yaw = yaw; Object.assign(a, o); T.actors.push(a); return a; }
   clear() { for (const t of Object.values(this.types)) { t.actors.length = 0; t.freeLive(); } }

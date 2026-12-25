@@ -80,6 +80,9 @@ float D_GGX(float a, float nh){ float a2 = a * a; float d = nh * nh * (a2 - 1.) 
 float V_S(float a, float nl, float nv){ float k = a * .5 + .0001; return .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)); }
 vec2 envBRDF(float r, float nv){ vec4 c0 = vec4(-1., -.0275, -.572, .022), c1 = vec4(1., .0425, 1.04, -.04); vec4 q = r * c0 + c1; float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; return vec2(-1.04, 1.04) * a + q.zw; }
 void main(){
+#ifdef VAT
+  { float fd = (fract(vTint.a + .004) - .004) * 2.5; if (fd > .01 && hash12(gl_FragCoord.xy + fract(uTime * 3.1) * 61.) < fd) discard; } /* 카메라 앞을 가리는 사람은 통째로 흐려진다 */
+#endif
   vec2 uv = vUv; vec4 alb = vec4(uColor, 1.);
 #ifdef MAP
   alb *= texture2D(tMap, uv);

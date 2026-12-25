@@ -29,6 +29,7 @@ export class World {
   }
   /** 열차 증기 발생 위치를 열차에 맞춘다. pw: 출력 0..1 */
   trainSteam(pw: number, cyl: number) { const z = this.train.root.position.z, x = LAY.trackX, y = LAY.railY; const s = this.steam; s.stack.p.set(x, y + 4.0, z - 1.95); s.cylL.p.set(x - 1.35, y + .75, z - 1.1); s.cylR.p.set(x + 1.35, y + .75, z - 1.1); s.valve.p.set(x, y + 3.6, z - 5.7); s.under.p.set(x - 1.2, y + .5, z - 22); s.stack.on = pw > .01; s.stack.rate = 6 + 26 * pw; s.cylL.on = s.cylR.on = cyl > .02; s.cylL.rate = 44 * cyl; s.cylR.rate = 26 * cyl; s.cylL.speed = 2 + 4 * cyl; s.valve.on = pw > .02 && pw < .5; s.under.on = cyl > .02; }
+  resetBreath() { this.breathT.clear(); this.fx.reseed(); }
   size(w: number, h: number) { this.pl.setSize(w, h); }
   /** 카메라에서 의미 있는 가스등 8개를 고른다 */
   private pickLamps(cam: THREE.Camera) { const c = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld), f = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld); const L = this.lamps.map(l => { const v = l.p.clone().sub(c), d = v.length(); return { l, d, s: d - 7 * Math.max(-.6, v.normalize().dot(f)) }; }).sort((a, b) => a.s - b.s); const cut = L[MAX_LAMPS]?.s ?? 1e9; for (let i = 0; i < MAX_LAMPS; i++) { const o = L[i]; const P = G.uLampP.value[i], C = G.uLampC.value[i]; if (!o) { C.set(0, 0, 0, 0); continue; } const fl = .94 + .04 * Math.sin(this.time * 7.3 + o.l.flick) + .03 * Math.sin(this.time * 13.1 + o.l.flick * 2.3); P.set(o.l.p.x, o.l.p.y, o.l.p.z, o.l.r); C.set(o.l.c.r, o.l.c.g, o.l.c.b, o.l.i * fl * this.lampScale * Math.min(1, Math.max(0, (cut - o.s) / 3))); } }
