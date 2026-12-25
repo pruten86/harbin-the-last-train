@@ -7,7 +7,9 @@ export interface Lamp { p: THREE.Vector3; r: number; i: number; c: THREE.Color; 
 export interface Collider { x0: number; x1: number; z0: number; z1: number; }
 const GAS = new THREE.Color(1.0, .60, .27);
 
+export interface ClockFace { p: THREE.Vector3; ry: number; s: number; }
 export class Station {
+  clocks: ClockFace[] = [{ p: new THREE.Vector3(-8.80, 9.35, 0), ry: Math.PI / 2, s: .62 }, { p: new THREE.Vector3(-13.5, 2.35, 13.375), ry: 0, s: .21 }];
   g = new Geo(); lamps: Lamp[] = []; col: Collider[] = []; seats: { p: THREE.Vector3; yaw: number; kind: 'tea' | 'bench' }[] = []; pillars: THREE.Vector3[] = [];
   build() { this.ground(); this.building(); this.canopy(); this.platformLamps(); this.props(); this.teahouse(); this.yard(); return this; }
   private ground() {
