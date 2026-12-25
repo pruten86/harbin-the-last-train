@@ -45,7 +45,8 @@ def roof():
     x = X * 6; f = x - np.floor(x); d = np.minimum(f, 1 - f); s = ss(.05, .015, d); n1, n2 = noise(1.4, 2, 120, 60), noise(.7, 20, 400, 61); a = col(.20, .235, .225) * (1 + .08 * n1 + .04 * n2)[..., None] * (1 - .25 * ss(.10, .05, d) * (1 - s))[..., None]; save('roof', a, s * .9 + n1 * .03, np.clip(.55 + .08 * n1, 0, 1), 5)
 def misc():
     a = np.stack([u01(noise(1.0, 2, 200, 70)), u01(noise(1.6, 2, 60, 71)), u01(noise(1.9, 1, 40, 72)), u01(noise(1.7, 2, 50, 73))], -1); Image.fromarray((a[::2, ::2] * 255).astype(np.uint8), 'RGBA').save(f'{OUT}/noise.png')
-    # 양모/직물 미세 노멀
+    # 양모 능직 미세 노멀(6cm 타일)
+    n_ = 512; y, x = np.meshgrid(np.arange(n_), np.arange(n_), indexing='ij'); tw = np.sin((x + y) * 2 * np.pi * 26 / n_) * .5 + np.sin((x - y * .5) * 2 * np.pi * 52 / n_) * .22; h = tw * (1 + .4 * noise(1., 4, 90, 301, n=n_)) + noise(.7, 10, 200, 302, n=n_) * .55; Image.fromarray(((normal(h, .55) * .5 + .5) * 255).astype(np.uint8)).save(f'{OUT}/weave_n.jpg', quality=90, subsampling=0)
     # 연기 스프라이트 4x4: RGB=노멀 비슷한 방향광, A=밀도
     S = 256; A = np.zeros((S * 4, S * 4, 4)); y, x = np.meshgrid(np.linspace(-1, 1, S), np.linspace(-1, 1, S), indexing='ij'); rr = np.hypot(x, y)
     for i in range(16):

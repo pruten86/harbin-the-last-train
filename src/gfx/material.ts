@@ -60,7 +60,7 @@ varying vec4 vCol;
 #endif
 uniform sampler2D tMap, tNrm, tOrm, tRgh, tDet; uniform vec3 uColor; uniform float uRough, uMetal, uNs, uSheen, uAT, uDetS, uDetA, uWetTop; uniform vec3 uEmis;
 uniform sampler2DShadow uShN, uShF; uniform mat4 uShNM, uShFM; uniform float uShOn; uniform vec2 uShTexel;
-uniform vec4 uLampP[MAX_LAMPS]; uniform vec4 uLampC[MAX_LAMPS]; uniform float uClipY, uWet, uFocus; uniform vec4 uFlash; uniform vec3 uFlashP;
+uniform vec4 uLampP[MAX_LAMPS]; uniform vec4 uLampC[MAX_LAMPS]; uniform float uWet, uFocus; uniform vec4 uFlash; uniform vec3 uFlashP;
 #ifdef GROUND
 uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uReflOn;
 #endif
@@ -80,7 +80,6 @@ float D_GGX(float a, float nh){ float a2 = a * a; float d = nh * nh * (a2 - 1.) 
 float V_S(float a, float nl, float nv){ float k = a * .5 + .0001; return .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)); }
 vec2 envBRDF(float r, float nv){ vec4 c0 = vec4(-1., -.0275, -.572, .022), c1 = vec4(1., .0425, 1.04, -.04); vec4 q = r * c0 + c1; float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; return vec2(-1.04, 1.04) * a + q.zw; }
 void main(){
-  if (vW.y < uClipY) discard;
   vec2 uv = vUv; vec4 alb = vec4(uColor, 1.);
 #ifdef MAP
   alb *= texture2D(tMap, uv);
@@ -153,6 +152,9 @@ void main(){
 #ifdef GROUND
   if (uReflOn > .5) { vec4 rp = uReflM * vec4(vW + vec3(N.x, 0., N.z) * .8 * (1. - pud * .6), 1.); vec2 ruv = rp.xy / rp.w; float lod = mix(4.6, .8, pud) ; float vig = smoothstep(0., .06, ruv.x) * smoothstep(1., .94, ruv.x) * smoothstep(0., .06, ruv.y) * smoothstep(1., .94, ruv.y); vec3 rc = textureLod(uRefl, clamp(ruv, .002, .998), lod).rgb; env = mix(env, rc, vig); }
 #endif
+#ifdef VAT
+  env *= .5;
+#endif
   col += env * spec * so;
 #ifdef SHEEN
   { float f = pow(1. - nv, 3.5); float back = pow(sat(dot(-V, uSunDir) * .5 + .5), 3.); col += (amb * .55 + uSunCol * back * .30 * mix(.35, 1., sh)) * f * uSheen * (alb.rgb * 1.2 + .05) * ao; }
@@ -212,7 +214,7 @@ export function makeMat(o: MatOpts): UMat {
 
 const texLoader = new THREE.TextureLoader();
 const cache = new Map<string, Promise<THREE.Texture>>();
-export function loadTex(url: string, srgb = false, repeat = false, aniso = 4): Promise<THREE.Texture> {
+export function loadTex(url: string, srgb = false, repeat = false, aniso = Number(new URLSearchParams(location.search).get('an') ?? 4)): Promise<THREE.Texture> {
   const k = url + srgb + repeat; let p = cache.get(k);
   if (!p) { p = texLoader.loadAsync(url).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; }); cache.set(k, p); }
   return p;

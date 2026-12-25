@@ -76,10 +76,14 @@ class Outfit(Char):
         hip = B.J['thighL'][1]; W = smooth_w(knn_weights(P, B.P[:13380], B.W[:13380], TOR), 4, 4, True); my = (hip + .03 + hem) / 2; B.set_skirt(hip + .03, my, cz=.0); W = skirt_weights(P, W, B, hip + .06, hip - .16, my); s.my = my
         s.torso = s.loft('torso', P, coat_paint(col, hem, kind, pip=pip, belt_y=belt, tint=tint, **pk), W=W, lods=LODT, sm=(7, 7)); s.torso.sg = 1
         for sd in 'LR':
-            S = sim_sleeve(B, sd, sleeve_grid(B, sd, r=sr, length=slen), shrink=sleeve_shrink); s.loft('sleeve' + sd, S, sleeve_paint(col, cuff, cuffcol, tint=tint, pip=pip), allowed=SLV(sd), lods=LODS, sm=(6, 4), dens=.9)
+            S = s.conform(P, sim_sleeve(B, sd, sleeve_grid(B, sd, r=sr, length=slen), shrink=sleeve_shrink)); s.loft('sleeve' + sd, S, sleeve_paint(col, cuff, cuffcol, tint=tint, pip=pip), allowed=SLV(sd), lods=LODS, sm=(6, 4), dens=.9)
         if coll:
             C = collar(B, T, P[1], coll, collh, neck_gap, collflare); W = np.zeros(C.shape[:2] + (len(BONES),)); W[..., BI['neck']] = .55; W[..., BI['chest']] = .45; L = s.loft('collar', C, colpaint or flat_paint(colcol or col, tint=tint if colcol is None else 0.), W=W, wrap=False, lods=LODC, sm=(1.2, 3)); L.outward = None
         return P
+    def conform(s, P, S):
+        """소매산을 어깨 능선 아래로 눌러 이음새를 매끄럽게 한다."""
+        C = P.shape[1] - 1; c = P[:, C * 3 // 4] * .5 + P[:, C // 4] * [-.5, .5, .5]; x, y = np.abs(c[:, 0]), c[:, 1]; k = int(np.argmax((np.gradient(y) / np.maximum(np.gradient(x), 1e-5) < -1.0) & (x > .09))) or len(x) - 1; xs, ys = x[:k + 1], y[:k + 1]; m = np.maximum.accumulate(xs); X = np.abs(S[..., 0]); d = np.maximum(X - m[-1], 0); line_ = np.where(X <= m[-1], np.interp(X, m, ys), ys[-1] - d * .72 - d * d * 5.5) + .005
+        f = sstep(.34, .16, np.linspace(0, 1, len(S)))[:, None]; over = np.maximum(S[..., 1] - line_, 0); S = S.copy(); S[..., 1] -= over * f; return S
     def u_of(s, S, y):
         L = s.torso; c = L.P.shape[1]; r = int(np.argmin(np.abs(L.P[:, c // 2, 1] - y))); seg = np.linalg.norm(np.diff(L.P[r], axis=0), axis=-1); a = np.concatenate([[0], np.cumsum(seg)]); a -= a[c // 2]; return np.interp(S, a, np.linspace(0, 1, c))
     def buttons(s, pts, sw, r=.0115, h=.005, ml=1):

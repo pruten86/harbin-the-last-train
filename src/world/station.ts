@@ -12,9 +12,9 @@ export class Station {
   build() { this.ground(); this.building(); this.canopy(); this.platformLamps(); this.props(); this.teahouse(); this.yard(); return this; }
   private ground() {
     const g = this.g; const Z = LAY.platZ; for (let z = -Z; z < Z; z += 12) g.quad('slab', [-9, 0, z + 12], [5.55, 0, z + 12], [5.55, 0, z], [-9, 0, z], 1, [-9, -(z + 12), 5.55, -z]);
-    for (let z = -Z; z < Z; z += 1.5) g.box('trim', 5.78, -.18, z + .75, .46, .185, 1.485, .014); g.quad('stone', [6.0, -.9, Z], [6.0, -.9, -Z], [6.0, -.17, -Z], [6.0, -.17, Z]);
+    for (let z = -Z; z < Z; z += 1.5) g.box('trim', 5.78, -.18, z + .75, .46, .185, 1.49, 0, 1, 1 + 4); g.quad('stone', [6.0, -.9, Z], [6.0, -.9, -Z], [6.0, -.17, -Z], [6.0, -.17, Z]);
     g.quad('gravel', [6, LAY.railY - .16, 110], [60, LAY.railY - .16, 110], [60, LAY.railY - .16, -130], [6, LAY.railY - .16, -130]); g.quad('gravel', [-60, -.03, 130], [6, -.03, 130], [6, -.03, Z], [-60, -.03, Z]); g.quad('gravel', [-60, -.03, -Z], [6, -.03, -Z], [6, -.03, -150], [-60, -.03, -150]); g.quad('gravel', [-60, -.03, Z], [-9, -.03, Z], [-9, -.03, 36], [-60, -.03, 36]); g.quad('gravel', [-60, -.03, -36], [-9, -.03, -36], [-9, -.03, -Z], [-60, -.03, -Z]);
-    for (const x of [LAY.trackX, 13.4, 18.4, 23.4]) { for (const s of [-.762, .762]) { g.box('steel', x + s, LAY.railY - .02, -10, .07, .02, 230, .004); g.box('rust', x + s, LAY.railY - .16, -10, .055, .14, 230, .004); } if (x < 19) for (let z = -100; z < 96; z += .72) g.box('wood', x, LAY.railY - .235, z, 2.6, .10, .24, .012, 1, 63 - 8); }
+    for (const x of [LAY.trackX, 13.4, 18.4, 23.4]) { for (const s of [-.762, .762]) { g.box('steel', x + s, LAY.railY - .02, -10, .07, .02, 230, 0, 1, 7); g.box('rust', x + s, LAY.railY - .16, -10, .055, .14, 230, 0, 1, 3); } if (x < 19) for (let z = -100; z < 96; z += .72) g.box('wood', x, LAY.railY - .235, z, 2.6, .10, .24, 0, 1, 63 - 8); }
   }
   /** 아치창 하나가 있는 벽체 구획 */
   private archPath(w: number, h: number, y0: number, cx = 0) { const p = new THREE.Path(); const r = w / 2; p.moveTo(cx - r, y0); p.lineTo(cx + r, y0); p.lineTo(cx + r, y0 + h - r * .82); p.absellipse(cx, y0 + h - r * .82, r, r * .82, 0, Math.PI, false, 0); p.lineTo(cx - r, y0); return p; }

@@ -23,7 +23,7 @@ export const G = {
   uLampP: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, -100, 0, 1)) },
   uLampC: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, 0, 0, 0)) },
   // 반사 / 클립
-  uRefl: { value: null as THREE.Texture | null }, uReflM: { value: new THREE.Matrix4() }, uClipY: { value: -1e4 }, uReflOn: { value: 1.0 },
+  uRefl: { value: null as THREE.Texture | null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 1.0 },
   uRes: { value: new THREE.Vector2(1, 1) },
   uWet: { value: 1.0 },
   uCan: { value: 1.0 }, // 캐노피/실내 하늘 가림 (역 장면에서만 1)

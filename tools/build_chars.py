@@ -2,16 +2,16 @@ import sys, time
 from outfits import *
 def ahn():
     s = Outfit('ahn', dict(age=33, muscle=.60, weight=.52, H=1.665), {'head/head-oval': .35, 'head/head-rectangular': .25, 'cheek/l-cheek-bones-incr': .45, 'cheek/r-cheek-bones-incr': .45, 'chin/chin-width-incr': .2, 'chin/chin-prominent-incr': .2, 'nose/nose-scale-vert-incr': .15, 'nose/nose-width2-decr': .15, 'eyebrows/eyebrows-trans-down': .25, 'mouth/mouth-scale-horiz-incr': .15, 'neck/neck-scale-horiz-incr': .3, 'forehead/forehead-scale-vert-incr': .2, 'mouth/mouth-lowerlip-volume-decr': .3, 'mouth/mouth-upperlip-volume-decr': .3}, atlas=2048, seed=1, heye=True)
-    col = (.105, .105, .118); hem = .50; wy = s.B.J['spine2'][1] + .02
+    col = (.265, .258, .268); hem = .50; wy = s.B.J['spine2'][1] + .02
     s.overcoat(col, hem, coll='stand', collh=.088, flare=.30, halfbelt=wy, collflare=.016, slen=.015)
     b = s.swatch((.05, .045, .04), .35); ys = np.linspace(s.B.J['neck'][1] - .055, s.B.J['thighL'][1] - .04, 6); s.buttons([(-.012, y) for y in ys], b, .0125)
     L = s.torso; c = L.P.shape[1]; am = np.linalg.norm(np.diff(L.P[np.argmin(np.abs(L.P[:, 0, 1] - wy))], axis=0), axis=-1).sum() / 2; s.buttons([(sg * (am - .13), wy) for sg in (1, -1)], b, .0125)
-    s.trousers((.085, .083, .085)); s.shoes(); y = s.flatcap((.115, .105, .098), (.17, .155, .14))
+    s.trousers((.16, .155, .155)); s.shoes(); y = s.flatcap((.165, .15, .14), (.24, .22, .20))
     s.hair_proxy('hair_short02', 'hair_short02.png', (.045, .04, .04), cull_y=y + .004, tilt=.34); s.brows('eyebrows_eyebrow009', 'eyebrows_eyebrow009.png', (.035, .03, .03)); s.lashes(); s.moustache((.05, .042, .04), 420, .0115, w=.0011, wide=.027, thick=.6)
     s.skin('skin_young_asian_male.jpg', tone=(.93, .88, .84), paint=s.face_paint(stubble=.34, must=.42, scalp=.55, red=.12), eye='darkbrown', teeth=True, size=(1024, 2048)); s.export(hero=True); return s
 
 ASIAN = dict(asian=1., caucasian=0.); EURO = dict(asian=0., caucasian=1.)
-GREY = (.42, .385, .325); STEEL = (.50, .50, .50); GREEN = (.10, .20, .12); BLACK = (.075, .073, .078)
+GREY = (.42, .385, .325); STEEL = (.50, .50, .50); GREEN = (.10, .20, .12); BLACK = (.145, .142, .150)
 
 def rifle(s):
     """모신나강 M1891 계열 실루엣. prop 뼈 원점 = 개머리판 바닥."""
@@ -74,12 +74,12 @@ def gent(name, asian, seed, face, col, hat, skin, age, height, must=None, beard=
     if beard: s.fullbeard(bc, beard[0], beard[1], w=beardw, chin=beard[2])
     s.skin(skin, tone=(.95, .90, .86) if asian else (.98, .92, .9), paint=s.face_paint(stubble=.72 if beard else stub, must=.6 if must else .05, scol=tuple(np.clip(.25 + .5 * np.array(bc) / max(bc), 0, .9)), red=.12 if asian else .3), eye=eye, size=(512, 1024)); s.export(); return s
 def gentA(): return gent('gentA', True, 31, {'head/head-round': .3}, BLACK, 'bowler', 'skin_middleage_asian_male.jpg', 44, 1.62, must=(260, .013), lap=(.055, .053, .056))
-def gentB(): return gent('gentB', False, 32, {'nose/nose-hump-incr': .5, 'head/head-rectangular': .4}, (.13, .125, .13), 'tophat', 'skin_old_caucasian_male.jpg', 58, 1.77, must=(300, .018), beard=(900, .022, 1.5), bcol=(.45, .42, .39), eye='grey', bl=.02, lap=(.07, .068, .07))
+def gentB(): return gent('gentB', False, 32, {'nose/nose-hump-incr': .5, 'head/head-rectangular': .4}, (.19, .183, .188), 'tophat', 'skin_old_caucasian_male.jpg', 58, 1.77, must=(300, .018), beard=(900, .022, 1.5), bcol=(.45, .42, .39), eye='grey', bl=.02, lap=(.07, .068, .07))
 def gentC(): return gent('gentC', False, 33, {'head/head-square': .4, 'head/head-fat-incr': .4}, (.235, .175, .125), 'papakha', 'skin_middleage_caucasian_male.jpg', 48, 1.75, must=(320, .02), beard=(1200, .030, 1.5), bcol=(.22, .15, .10), vn=False, fur=(.15, .10, .07), hem=.32, weight=.62, bl=.04, flare=.34)
 def gentD(): return gent('gentD', True, 34, {'head/head-oval': .5}, (.20, .185, .165), 'bowler', 'skin_young_asian_male.jpg', 30, 1.67, hatcol=(.16, .14, .125), vn=False, hem=.44, brim=.05)
-def kokovtsov(): return gent('kokovtsov', False, 35, {'head/head-oval': .3, 'nose/nose-scale-vert-incr': .3, 'chin/chin-prominent-incr': .2, 'forehead/forehead-scale-vert-incr': .4}, (.105, .10, .108), 'tophat', 'skin_middleage_caucasian_male.jpg', 56, 1.75, must=(380, .018), beard=(1300, .020, 1.7), bcol=(.36, .31, .26), eye='grey', lap=(.05, .048, .052), tie=(.12, .11, .12), hem=.42)
+def kokovtsov(): return gent('kokovtsov', False, 35, {'head/head-oval': .3, 'nose/nose-scale-vert-incr': .3, 'chin/chin-prominent-incr': .2, 'forehead/forehead-scale-vert-incr': .4}, (.165, .158, .168), 'tophat', 'skin_middleage_caucasian_male.jpg', 56, 1.75, must=(380, .018), beard=(1300, .020, 1.7), bcol=(.36, .31, .26), eye='grey', lap=(.05, .048, .052), tie=(.12, .11, .12), hem=.42)
 def ito():
-    s = Outfit('ito', dict(age=70, muscle=.35, weight=.50, H=1.57, asian=1., caucasian=0.), {'head/head-round': .35, 'cheek/l-cheek-bones-incr': .4, 'cheek/r-cheek-bones-incr': .4, 'mouth/mouth-angles-down': .2, 'nose/nose-width2-incr': .3, 'eyes/l-eye-bag-incr': .4, 'eyes/r-eye-bag-incr': .4, 'forehead/forehead-scale-vert-incr': .3}, atlas=1024, seed=41, heye=True); top = s.B.J['neck'][1]; vneck_tie['ito'] = (.10, .10, .13); col = (.085, .082, .088); hem = .42
+    s = Outfit('ito', dict(age=70, muscle=.35, weight=.50, H=1.57, asian=1., caucasian=0.), {'head/head-round': .35, 'cheek/l-cheek-bones-incr': .4, 'cheek/r-cheek-bones-incr': .4, 'mouth/mouth-angles-down': .2, 'nose/nose-width2-incr': .3, 'eyes/l-eye-bag-incr': .4, 'eyes/r-eye-bag-incr': .4, 'forehead/forehead-scale-vert-incr': .3}, atlas=1024, seed=41, heye=True); top = s.B.J['neck'][1]; vneck_tie['ito'] = (.10, .10, .13); col = (.150, .146, .154); hem = .42
     s.overcoat(col, hem, coll='fold', collh=.050, colcol=(.05, .048, .052), flare=.24, waist=.35, belly=.012, vneck=(top - .25, .095), lapcol=(.05, .048, .052), tint=0.); b = s.swatch((.05, .05, .05), .3); s.buttons([(-.012, y) for y in np.linspace(top - .28, s.B.J['thighL'][1] + .02, 3)], b, .012); s.trousers((.20, .20, .205)); s.shoes('shoes_shoes02')
     C = collar(s.B, s.T, s.torso.P[1] * [.93, 1, .93] + [0, .008, .004], 'stand', .036, .012, .0); W = np.zeros(C.shape[:2] + (len(BONES),)); W[..., BI['neck']] = 1; s.loft('shirtcol', C, flat_paint((.82, .81, .78), .02, .02, .7), W=W, wrap=False, lods=LODC, sm=(1.2, 3), maxlod=2).outward = None
     y = s.tophat((.028, .028, .031), h=.125); w = (.80, .79, .76); s.hair_proxy('hair_short02', 'hair_short02.png', w, cull_y=y + .004, tilt=.34); s.brows('eyebrows_eyebrow009', 'eyebrows_eyebrow009.png', (.62, .60, .57)); s.lashes(); s.moustache(w, 520, .022, w=.0013, wide=.033, droop=.5); s.fullbeard(w, 1900, .040, w=.0021, chin=1.9)

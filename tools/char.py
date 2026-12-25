@@ -126,14 +126,17 @@ class Char:
                 D[y:y + h, x:x + w] = S; D[y - 1, x:x + w] = S[0] if np.ndim(S) else S; D[y:y + h, x - 1] = S[:, 0] if np.ndim(S) else S
                 if y + h < A: D[y + h, x:x + w] = S[-1]
                 if x + w < A: D[y:y + h, x + w] = S[:, -1]
-            put(alb, np.clip(r['alb'], 0, 1)); put(nrm, nt); o = np.zeros((h, w, 3)); o[..., 0] = r['tint']; o[..., 1] = r['rough']; o[..., 2] = r['metal']; put(orm, o)
+            put(alb, np.clip(.070 + r['alb'] * .93, 0, 1)); put(nrm, nt); o = np.zeros((h, w, 3)); o[..., 0] = r['tint']; o[..., 1] = r['rough']; o[..., 2] = r['metal']; put(orm, o)
         s.alb, s.nrm, s.orm = alb, nrm, orm
 
     def lod_mesh(s, L, rows, cols):
         """로프트를 rows x cols로 다시 표본화."""
         R, C = L.P.shape[:2]; rows = min(rows, R); cols = min(cols, C); vv, uu = np.meshgrid(np.linspace(0, 1, rows), np.linspace(0, 1, cols), indexing='ij'); co = np.stack([vv.ravel() * (R - 1), uu.ravel() * (C - 1)])
         smp = lambda Q: np.stack([map_coordinates(Q[..., k], co, order=1, mode='nearest') for k in range(Q.shape[-1])], -1)
-        P = smp(L.P); N = norm(smp(L.Ns)); h = L.hgrid; hh = map_coordinates(h, np.stack([vv.ravel() * (h.shape[0] - 1), uu.ravel() * (h.shape[1] - 1)]), order=1); P = P + N * hh[:, None]; W = smp(L.W); x, y, w, hg = L.rect; A = s.atlas
+        Lp = L.P; sg_ = (max(R / rows * .42 - .3, 0), max(C / cols * .42 - .3, 0))
+        if max(sg_) > .2:  # 낮은 LOD는 먼저 흐려서 주름 앨리어싱을 막는다
+            Lp = np.stack([gaussian_filter(L.P[:, :-1, k], sg_, mode=('nearest', 'wrap')) for k in range(3)], -1) if L.wrap else np.stack([gaussian_filter(L.P[..., k], sg_, mode='nearest') for k in range(3)], -1); Lp = np.concatenate([Lp, Lp[:, :1]], 1) if L.wrap else Lp; Lp[0] = L.P[0]; Lp[-1] = L.P[-1]
+        P = smp(Lp); N = norm(smp(L.Ns)); h = L.hgrid; hh = map_coordinates(h, np.stack([vv.ravel() * (h.shape[0] - 1), uu.ravel() * (h.shape[1] - 1)]), order=1); P = P + N * hh[:, None]; W = smp(L.W); x, y, w, hg = L.rect; A = s.atlas
         uv = np.stack([(x + .5 + uu.ravel() * (w - 1)) / A, 1 - (y + .5 + vv.ravel() * (hg - 1)) / A], 1)
         F = cs.grid_faces(rows, cols, False); q = P[F]; fn = np.cross(q[:, 2] - q[:, 0], q[:, 3] - q[:, 1]); flip = (fn * N[F].mean(1)).sum(-1).sum() < 0
         if flip: F = F[:, ::-1]
@@ -255,7 +258,7 @@ class Char:
             for L in s.lofts:
                 if l <= L.maxlod: r, c = L.lods[l]; add('cloth', *[x for x in (lambda t: (t[0], t[1], t[2], t[3], t[4]))(s.lod_mesh(L, r, c))])
             for V, F, W, sw, ml, flat in s.solids:
-                if l > ml: continue
+                if (ml == -2 and l < 2) or (ml != -2 and l > ml): continue
                 T = np.concatenate([F[:, :3], F[:, [0, 2, 3]]]) if F.shape[1] == 4 else F; VV = V[T].reshape(-1, 3); fn = np.cross(VV[1::3] - VV[0::3], VV[2::3] - VV[0::3]); ln = np.linalg.norm(fn, axis=1); ok = ln > 1e-12
                 if flat: V2 = VV; N2 = np.repeat(norm(fn), 3, 0); W2 = W[T].reshape(-1, len(BONES)); T2 = np.arange(len(VV)).reshape(-1, 3)[ok]
                 else:
