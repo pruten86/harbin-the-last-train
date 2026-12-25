@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:play": "node tools/autoplay_test.mjs",
+    "test:rules": "node tools/rules_test.mjs",
+    "test:input": "npm run build && node tools/input_test.mjs",
     "shot": "node tools/shot.mjs",
     "trailer": "node tools/render_trailer.mjs"
   },
